@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Hệ thống Quản trị - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f4f6f9;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #2c3e50;
+            color: white;
+            padding-top: 20px;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h4 {
+            color: #ecf0f1;
+            font-weight: bold;
+            margin-bottom: 25px;
+        }
+
+        .sidebar a {
+            color: #bdc3c7;
+            text-decoration: none;
+            display: block;
+            padding: 12px 20px;
+            transition: 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar a:hover {
+            background: #34495e;
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+
+        .sidebar a.active {
+            background: #34495e;
+            color: white;
+            border-left: 4px solid #3498db;
+        }
+
+        .card-stat {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transition: 0.3s;
+        }
+
+        .card-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        main {
+            padding-bottom: 50px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container-fluid">
+        <div class="row">
+            <nav class="col-md-2 d-none d-md-block sidebar">
+                <h4 class="text-center"><i class="fa fa-user-shield me-2"></i>ADMIN</h4>
+                <hr class="bg-light">
+                <a href="/admin/dashboard" class="active"><i class="fa fa-tachometer-alt me-2"></i> Dashboard</a>
+                <a href="/admin/categories"><i class="fa fa-list me-2"></i> Quản lý danh mục</a>
+                <a href="/admin/books"><i class="fa fa-book me-2"></i> Quản lý sách</a>
+                <a href="/admin/orders"><i class="fa fa-file-invoice-dollar me-2"></i> Quản lý hóa đơn</a>
+                <a href="/admin/users"><i class="fa fa-users me-2"></i> Quản lý người dùng</a>
+                <hr class="bg-light">
+                <a href="/shop"><i class="fa fa-store me-2"></i> Về trang bán hàng</a>
+                <a href="/auth/logout" class="text-danger mt-5"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a>
+            </nav>
+
+            <main class="col-md-10 ms-sm-auto px-md-4 pt-4">
+                <div
+                    class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                    <h1 class="h2">Bảng điều khiển quản trị</h1>
+                    <div class="btn-toolbar mb-2 mb-md-0">
+                        <span class="badge bg-dark p-2"
+                            th:text="${#dates.format(#dates.createNow(), 'dd/MM/yyyy HH:mm')}">Date</span>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-3">
+                        <div class="card card-stat bg-info text-white mb-4">
+                            <div class="card-body text-center">
+                                <h5>Danh mục</h5>
+                                <h2 th:text="${totalCategories}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-stat bg-primary text-white mb-4">
+                            <div class="card-body text-center">
+                                <h5>Sản phẩm (Sách)</h5>
+                                <h2 th:text="${totalBooks}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-stat bg-warning text-dark mb-4">
+                            <div class="card-body text-center">
+                                <h5>Đơn hàng mới</h5>
+                                <h2 th:text="${totalOrders}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card card-stat bg-success text-white mb-4">
+                            <div class="card-body text-center">
+                                <h5>Khách hàng</h5>
+                                <h2 th:text="${totalUsers}">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white font-weight-bold">Thao tác nhanh</div>
+                            <div class="card-body">
+                                <div class="list-group">
+                                    <a href="/admin/categories/add" class="list-group-item list-group-item-action">
+                                        <i class="fa fa-folder-plus me-2 text-info"></i> Thêm danh mục mới
+                                    </a>
+                                    <a href="/admin/books/add" class="list-group-item list-group-item-action">
+                                        <i class="fa fa-plus-circle me-2 text-primary"></i> Đăng bán sách mới
+                                    </a>
+                                    <a href="/admin/orders?status=PENDING"
+                                        class="list-group-item list-group-item-action">
+                                        <i class="fa fa-clock me-2 text-warning"></i> Duyệt đơn hàng chờ xử lý
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card shadow-sm">
+                            <div class="card-header bg-white font-weight-bold">Ghi chú hệ thống</div>
+                            <div class="card-body">
+                                <textarea class="form-control" rows="4"
+                                    placeholder="Nhập ghi chú nhanh tại đây..."></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+</body>
+
+</html>

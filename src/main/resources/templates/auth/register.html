@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Đăng ký tài khoản</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Arial;
+            background: #f4f6f8;
+        }
+
+        .container {
+            width: 350px;
+            margin: 80px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        /* Đồng bộ input với trang login */
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            box-sizing: border-box;
+            /* Giúp input không bị tràn khung */
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 25px;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #218838;
+        }
+
+        .footer-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #007bff;
+            font-size: 14px;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Thông báo lỗi hoặc thành công nếu có */
+        .message {
+            font-size: 13px;
+            text-align: center;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>Tạo tài khoản</h2>
+
+        <form action="/auth/register" method="post">
+
+            <input type="text" name="username" placeholder="Tên đăng nhập (hoặc Email)" required>
+
+            <input type="password" name="password" placeholder="Mật khẩu" required minlength="6">
+
+            <input type="password" name="confirmPassword" placeholder="Xác nhận mật khẩu" required>
+
+            <a href="/auth/login" class="footer-link">Đã có tài khoản? Đăng nhập</a>
+    </div>
+
+</body>
+
+</html>
