@@ -51,7 +51,7 @@ public class SecurityConfig {
             )
             .logout(logout -> logout
                 // Sửa lỗi 404 bằng cách chấp nhận cả yêu cầu GET gửi tới /auth/logout
-                .logoutRequestMatcher(new AntPathRequestMatcher("/auth/logout", "GET")) 
+                .logoutRequestMatcher(new AntPathRequestMatcher("/auth/logout")) 
                 .logoutUrl("/auth/logout")
                 .logoutSuccessUrl("/auth/login?logout")
                 .invalidateHttpSession(true)
@@ -65,7 +65,6 @@ public class SecurityConfig {
 
         return http.build();
     }
-
     @Bean
     public AuthenticationSuccessHandler myAuthenticationSuccessHandler() {
         return (request, response, authentication) -> {

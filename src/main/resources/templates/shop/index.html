@@ -4,40 +4,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>📚 Book Store - Hệ Thống Bán Sách</title>
+    <title>📚 Book Store - Hệ Thống Bán Sách Trực Tuyến</title>
+
+    <meta name="_csrf" th:content="${_csrf?.token}" />
+    <meta name="_csrf_header" th:content="${_csrf?.headerName}" />
+    <meta name="_csrf_param" th:content="${_csrf?.parameterName}" />
+
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" type="text/css" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+
     <style>
         :root {
             --primary: #2c3e50;
+            --primary-light: #34495e;
             --secondary: #27ae60;
             --accent: #e74c3c;
             --bg: #f8f9fa;
-            --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            --white: #ffffff;
+            --text-dark: #2d3436;
+            --text-muted: #636e72;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
         }
 
         body {
-            font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+            font-family: 'Inter', sans-serif;
             margin: 0;
             background: var(--bg);
-            color: #333;
+            color: var(--text-dark);
             display: flex;
             flex-direction: column;
             min-height: 100vh;
+            line-height: 1.6;
         }
 
-        /* HEADER */
+        /* Header */
         header {
-            background: rgba(44, 62, 80, 0.95);
-            backdrop-filter: blur(10px);
+            background: var(--primary);
             color: white;
-            padding: 0.8rem 5%;
+            padding: 0.8rem 6%;
             display: flex;
             justify-content: space-between;
             align-items: center;
             position: sticky;
             top: 0;
             z-index: 1000;
-            box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            letter-spacing: -0.5px;
         }
 
         .user-nav {
@@ -47,68 +76,72 @@
         }
 
         .btn-logout {
-            background: rgba(231, 76, 60, 0.2);
+            background: rgba(255, 118, 117, 0.15);
             color: #ff7675;
-            border: 1px solid #e74c3c;
-            padding: 6px 15px;
-            border-radius: 20px;
+            border: 1px solid #ff7675;
+            padding: 7px 18px;
+            border-radius: 25px;
             cursor: pointer;
-            transition: 0.3s;
+            transition: var(--transition);
+            font-weight: 600;
             font-size: 0.9rem;
         }
 
         .btn-logout:hover {
-            background: #e74c3c;
+            background: #ff7675;
             color: white;
         }
 
-        /* MAIN LAYOUT */
+        /* Main Layout */
         .main-content {
             display: grid;
             grid-template-columns: 1fr 350px;
-            padding: 30px 5%;
+            padding: 40px 6%;
             gap: 40px;
-            max-width: 1400px;
+            max-width: 1440px;
             margin: 0 auto;
             width: 100%;
             box-sizing: border-box;
         }
 
-        /* BOOK SECTION */
+        @media (max-width: 1100px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .cart-sidebar {
+                position: static !important;
+            }
+        }
+
+        /* Book Grid */
         .book-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
             gap: 25px;
         }
 
         .book-card {
-            background: white;
-            padding: 0;
-            border-radius: 15px;
+            background: var(--white);
+            border-radius: 12px;
             box-shadow: var(--shadow);
-            text-align: center;
-            transition: all 0.3s ease;
+            transition: var(--transition);
             overflow: hidden;
-            border: 1px solid #eee;
             display: flex;
             flex-direction: column;
+            border: 1px solid rgba(0, 0, 0, 0.03);
         }
 
         .book-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.12);
-        }
-
-        .image-container {
-            position: relative;
-            overflow: hidden;
+            transform: translateY(-8px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
         }
 
         .book-card img {
             width: 100%;
-            height: 280px;
+            height: 260px;
             object-fit: cover;
-            transition: 0.5s;
+            transition: transform 0.5s ease;
         }
 
         .book-card:hover img {
@@ -116,123 +149,107 @@
         }
 
         .book-info {
-            padding: 15px;
+            padding: 18px;
             flex-grow: 1;
             display: flex;
             flex-direction: column;
-            justify-content: space-between;
         }
 
         .book-title {
             font-weight: 700;
-            font-size: 1rem;
-            color: var(--primary);
+            font-size: 0.95rem;
             margin-bottom: 8px;
+            min-height: 2.8em;
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
-            height: 2.6em;
         }
 
         .book-price {
             color: var(--accent);
-            font-weight: 800;
+            font-weight: 700;
             font-size: 1.1rem;
-            margin: 10px 0;
+            margin-bottom: 15px;
         }
 
-        .btn-add {
+        /* Buttons */
+        .btn-primary {
             background: var(--secondary);
             color: white;
             border: none;
-            padding: 12px;
+            padding: 10px 15px;
             border-radius: 8px;
+            font-weight: 600;
             cursor: pointer;
             width: 100%;
-            font-weight: 600;
-            transition: 0.3s;
+            transition: var(--transition);
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 8px;
+            text-decoration: none;
         }
 
-        .btn-add:hover {
-            background: #219150;
-            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.3);
+        .btn-primary:hover {
+            filter: brightness(1.1);
+            transform: translateY(-2px);
         }
 
-        /* CART SIDEBAR */
+        /* Sidebar Cart */
         .cart-sidebar {
-            background: white;
+            background: var(--white);
             padding: 25px;
-            border-radius: 20px;
+            border-radius: 16px;
             box-shadow: var(--shadow);
             height: fit-content;
             position: sticky;
             top: 100px;
-            border: 1px solid #eee;
+            border: 1px solid rgba(0, 0, 0, 0.05);
         }
 
         .cart-item {
-            display: grid;
-            grid-template-columns: 1fr auto auto;
-            gap: 10px;
-            align-items: center;
-            padding: 12px 0;
-            border-bottom: 1px dashed #eee;
-        }
-
-        .cart-total {
-            margin-top: 25px;
-            padding-top: 15px;
-            border-top: 2px solid #f4f6f8;
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--primary);
             display: flex;
             justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f1f1f1;
         }
 
-        .btn-checkout {
-            background: var(--primary);
-            color: white;
-            width: 100%;
-            padding: 15px;
-            border: none;
-            border-radius: 10px;
+        .cart-item:last-child {
+            border-bottom: none;
+        }
+
+        .total-section {
             margin-top: 20px;
-            cursor: pointer;
-            font-weight: 700;
-            letter-spacing: 1px;
-            transition: 0.3s;
-            text-decoration: none;
-            display: block;
-            text-align: center;
+            padding-top: 20px;
+            border-top: 2px dashed #eee;
         }
 
-        .btn-checkout:hover {
-            background: #34495e;
-            transform: scale(1.02);
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .book-card {
+            animation: fadeIn 0.5s ease backwards;
         }
 
         footer {
             background: var(--primary);
-            color: rgba(255, 255, 255, 0.7);
+            color: #95a5a6;
             text-align: center;
-            padding: 30px;
-            margin-top: 50px;
-        }
-
-        @media (max-width: 992px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-
-            .cart-sidebar {
-                position: static;
-            }
+            padding: 40px;
+            margin-top: auto;
+            font-size: 0.9rem;
         }
     </style>
 </head>
@@ -240,124 +257,209 @@
 <body>
 
     <header>
-        <div>
-            <h2 style="margin:0; letter-spacing: 1px;"><i class="fas fa-book-open"></i> BOOKSTORE</h2>
-        </div>
+        <a th:href="@{/}" class="logo">
+            <i class="fas fa-book-reader"></i> BOOKSTORE
+        </a>
         <div class="user-nav">
-            <span sec:authorize="isAuthenticated()" style="font-size: 0.95rem;">
-                <i class="fas fa-user-circle" style="color: var(--secondary)"></i>
-                Chào, <b th:text="${#authentication.name}">User</b>
-            </span>
-            <span sec:authorize="isAnonymous()">
-                <a th:href="@{/login}" style="color: white; text-decoration: none;"><i class="fas fa-sign-in-alt"></i>
-                    Đăng nhập</a>
-            </span>
-            <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" style="display: inline;">
-                <button type="submit" class="btn-logout">
-                    <i class="fas fa-sign-out-alt"></i> Thoát
-                </button>
-            </form>
+            <div sec:authorize="isAuthenticated()">
+                <span style="font-size: 0.9rem;">Chào, <b th:text="${#authentication.name}">User</b></span>
+                <form th:action="@{/auth/logout}" method="post" style="display: inline; margin-left: 12px;">
+                    <button type="submit" class="btn-logout">Đăng xuất</button>
+                </form>
+            </div>
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/auth/login}"
+                    style="color: white; text-decoration: none; font-weight: 600; font-size: 0.9rem;">
+                    <i class="fas fa-sign-in-alt"></i> Đăng nhập
+                </a>
+            </div>
         </div>
     </header>
 
     <div class="main-content">
         <div class="book-section">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
-                <h2 style="margin:0">📚 Khám Phá Sách Mới</h2>
-                <span style="color: #888; font-size: 0.9rem;" th:text="${books.size()} + ' sản phẩm'">0 sản phẩm</span>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h2 style="margin:0"><i class="fas fa-fire" style="color: #e67e22"></i> Sách Mới Nhất</h2>
+                <small style="color: var(--text-muted)" id="update-status">Cập nhật thời gian thực <i
+                        class="fas fa-sync fa-spin"></i></small>
             </div>
 
-            <p th:if="${books == null || books.isEmpty()}"
-                style="text-align: center; padding: 50px; color: #999; background: white; border-radius: 15px;">
-                <i class="fas fa-box-open fa-3x" style="display:block; margin-bottom:15px;"></i>
-                Hiện chưa có cuốn sách nào trong kho.
-            </p>
-
-            <div class="book-grid">
-                <div class="book-card" th:each="book : ${books}">
-                    <div class="image-container">
-                        <img th:src="${book.imageUrl != null ? book.imageUrl : 'https://via.placeholder.com/200x280?text=No+Image'}"
-                            alt="Book Cover">
-                    </div>
+            <div class="book-grid" id="book-grid-container">
+                <div class="book-card" th:each="book : ${books}" th:id="'book-card-' + ${book.id}">
+                    <img th:src="${(book.imageUrl != null && book.imageUrl != '') ? book.imageUrl : 'https://via.placeholder.com/300x400?text=No+Cover'}"
+                        alt="Book Cover">
                     <div class="book-info">
-                        <div>
-                            <div class="book-category"
-                                style="font-size: 0.75rem; color: var(--secondary); text-transform: uppercase; font-weight: 700; margin-bottom: 5px;"
-                                th:text="${book.category != null ? book.category.name : 'Tổng quát'}">Category</div>
-                            <div class="book-title" th:text="${book.title}">Tên sách</div>
-                        </div>
-                        <div>
-                            <div class="book-price"
-                                th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' đ'">100.000 đ
-                            </div>
-                            <form th:action="@{/cart/add}" method="post">
-                                <input type="hidden" name="bookId" th:value="${book.id}">
-                                <input type="hidden" name="quantity" value="1">
-                                <button type="submit" class="btn-add">
-                                    <i class="fas fa-cart-plus"></i> THÊM VÀO GIỎ
-                                </button>
-                            </form>
-                        </div>
+                        <div class="book-title" th:text="${book.title}">Tên sách</div>
+                        <div class="book-price"
+                            th:text="${#numbers.formatDecimal(book.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'">0 ₫</div>
+
+                        <form th:action="@{/cart/add}" method="post">
+                            <input type="hidden" name="bookId" th:value="${book.id}">
+                            <button type="submit" class="btn-primary">
+                                <i class="fas fa-cart-plus"></i> THÊM VÀO GIỎ
+                            </button>
+                        </form>
                     </div>
                 </div>
+            </div>
+
+            <div th:if="${#lists.isEmpty(books)}" id="empty-msg"
+                style="text-align: center; padding: 80px 20px; color: var(--text-muted);">
+                <i class="fas fa-box-open" style="font-size: 3rem; margin-bottom: 15px; opacity: 0.3;"></i>
+                <p>Kho sách đang được cập nhật, vui lòng quay lại sau!</p>
             </div>
         </div>
 
         <div class="cart-sidebar">
-            <div class="cart-title"
-                style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 2px solid #f8f9fa; padding-bottom: 15px;">
-                <i class="fas fa-shopping-bag" style="color: var(--secondary); font-size: 1.5rem;"></i>
-                <h3 style="margin:0">Giỏ hàng của bạn</h3>
-            </div>
+            <h3 style="margin-top:0; border-bottom: 2px solid var(--bg); padding-bottom: 15px;">
+                <i class="fas fa-shopping-bag" style="color: var(--secondary)"></i> Giỏ hàng
+            </h3>
 
-            <div sec:authorize="isAnonymous()" style="text-align: center; color: #888; padding: 20px 0;">
-                <p>Vui lòng đăng nhập để xem giỏ hàng.</p>
-                <a th:href="@{/login}" class="btn-checkout" style="background: var(--secondary);">ĐĂNG NHẬP NGAY</a>
+            <div sec:authorize="isAnonymous()" style="text-align: center; padding: 20px 0;">
+                <p style="color: var(--text-muted); font-size: 0.9rem;">Vui lòng đăng nhập để bắt đầu mua sắm</p>
+                <a th:href="@{/auth/login}" class="btn-primary" style="background: var(--primary-light);">ĐĂNG NHẬP</a>
             </div>
 
             <div sec:authorize="isAuthenticated()">
-                <div th:if="${cartItems == null || cartItems.isEmpty()}"
-                    style="text-align: center; color: #bbb; padding: 40px 0;">
-                    <i class="fas fa-shopping-basket fa-3x" style="margin-bottom: 15px; opacity: 0.3;"></i>
-                    <p>Giỏ hàng đang trống...</p>
-                </div>
+                <div id="cart-items-container">
+                    <div th:if="${#lists.isEmpty(cartItems)}" class="empty-cart"
+                        style="text-align: center; padding: 30px 0; color: #bdc3c7;">
+                        <p>Giỏ hàng còn trống</p>
+                    </div>
 
-                <div th:if="${cartItems != null && !cartItems.isEmpty()}">
-                    <div class="cart-item" th:each="item : ${cartItems}">
-                        <div style="overflow: hidden;">
+                    <div th:each="item : ${cartItems}" class="cart-item">
+                        <div style="max-width: 70%;">
                             <div th:text="${item.book.title}"
-                                style="font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem;">
-                                Tên sách</div>
-                            <small style="color: #888;">SL: <span th:text="${item.quantity}">1</span></small>
+                                style="font-weight: 600; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                Title</div>
+                            <small style="color: var(--text-muted)"
+                                th:text="${item.quantity} + ' x ' + ${#numbers.formatDecimal(item.book.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></small>
                         </div>
-                        <div style="font-weight: 700; color: var(--primary); font-size: 0.9rem;"
-                            th:text="${#numbers.formatDecimal(item.book.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                            0 đ</div>
-                        <form th:action="@{/cart/remove}" method="post" style="display: inline;">
+                        <form th:action="@{/cart/remove}" method="post">
                             <input type="hidden" name="cartItemId" th:value="${item.id}">
-                            <button type="submit" style="background: none; border: none; color: #ccc; cursor: pointer;">
-                                <i class="fas fa-times-circle"></i>
+                            <button type="submit"
+                                style="border:none; background:none; color: #fab1a0; cursor:pointer; transition: 0.2s;">
+                                <i class="fas fa-trash-alt"></i>
                             </button>
                         </form>
                     </div>
+                </div>
 
-                    <div class="cart-total">
-                        <span>Tổng cộng:</span>
-                        <span style="color: var(--accent);"
-                            th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' đ'">0 đ</span>
+                <div th:if="${not #lists.isEmpty(cartItems)}" class="total-section">
+                    <div
+                        style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <span style="font-weight: 600;">Tổng cộng:</span>
+                        <span style="color: var(--accent); font-size: 1.2rem; font-weight: 800;"
+                            th:text="${#numbers.formatDecimal(totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span>
                     </div>
-
-                    <a th:href="@{/cart}" class="btn-checkout">XEM CHI TIẾT GIỎ HÀNG</a>
+                    <a th:href="@{/cart}" class="btn-primary" style="background: var(--primary);">
+                        <i class="fas fa-check-circle"></i> THANH TOÁN NGAY
+                    </a>
                 </div>
             </div>
         </div>
     </div>
 
     <footer>
-        <p>© 2026 <b>BookStore Project</b> - Build with Spring Boot 3.4 & Java 21</p>
-        <p style="font-size: 0.8rem; margin-top: 5px; opacity: 0.6;">Nhóm 3 - Nguyễn Duy Tài</p>
+        <p>© 2026 <b>BookStore System</b>. Phát triển với <i class="fas fa-heart" style="color: #e74c3c"></i> cho cộng
+            đồng.</p>
     </footer>
 
+    <script th:inline="javascript">
+        // 1. Helper lấy CSRF cho bảo mật
+        const getCsrf = () => ({
+            token: document.querySelector('meta[name="_csrf"]')?.content,
+            header: document.querySelector('meta[name="_csrf_header"]')?.content,
+            param: document.querySelector('meta[name="_csrf_param"]')?.content
+        });
+
+        // 2. Cấu hình WebSocket Real-time
+        const socket = new SockJS('/ws-bookstore');
+        const stompClient = Stomp.over(socket);
+        stompClient.debug = null; // Tắt log console rác
+
+        stompClient.connect({}, function (frame) {
+            console.log('Connected to WebSocket');
+
+            // Lắng nghe sự kiện thêm/cập nhật sách
+            stompClient.subscribe('/topic/books', function (msg) {
+                const book = JSON.parse(msg.body);
+                updateBookUI(book);
+                showToast(`Sách "${book.title}" vừa được cập nhật!`, "#27ae60");
+            });
+
+            // Lắng nghe sự kiện xóa sách
+            stompClient.subscribe('/topic/books-delete', function (msg) {
+                const bookId = msg.body;
+                const el = document.getElementById('book-card-' + bookId);
+                if (el) {
+                    el.style.transform = 'scale(0.8)';
+                    el.style.opacity = '0';
+                    setTimeout(() => {
+                        el.remove();
+                        if (document.querySelectorAll('.book-card').length === 0) location.reload();
+                    }, 400);
+                }
+            });
+        });
+
+        // 3. Hàm cập nhật giao diện khi có sách mới
+        function updateBookUI(book) {
+            const container = document.getElementById('book-grid-container');
+            let card = document.getElementById('book-card-' + book.id);
+            const priceStr = new Intl.NumberFormat('vi-VN').format(book.price) + ' ₫';
+            const img = book.imageUrl || 'https://via.placeholder.com/300x400?text=No+Cover';
+            const csrf = getCsrf();
+
+            const innerHTML = `
+                <img src="${img}" alt="Cover">
+                <div class="book-info">
+                    <div class="book-title">${book.title}</div>
+                    <div class="book-price">${priceStr}</div>
+                    <form action="/cart/add" method="post">
+                        <input type="hidden" name="bookId" value="${book.id}">
+                        <input type="hidden" name="${csrf.param}" value="${csrf.token}">
+                        <button type="submit" class="btn-primary">
+                            <i class="fas fa-cart-plus"></i> THÊM VÀO GIỎ
+                        </button>
+                    </form>
+                </div>
+            `;
+
+            if (card) {
+                // Nếu sách đã tồn tại -> Cập nhật thông tin và nháy xanh
+                card.innerHTML = innerHTML;
+                card.style.border = "2px solid var(--secondary)";
+                setTimeout(() => card.style.border = "1px solid rgba(0,0,0,0.03)", 2000);
+            } else {
+                // Nếu sách mới -> Tạo card mới và đưa lên đầu
+                const newCard = document.createElement('div');
+                newCard.className = 'book-card';
+                newCard.id = 'book-card-' + book.id;
+                newCard.innerHTML = innerHTML;
+                container.prepend(newCard);
+
+                const emptyMsg = document.getElementById('empty-msg');
+                if (emptyMsg) emptyMsg.remove();
+            }
+        }
+
+        // 4. Hàm hiển thị thông báo mượt mà
+        function showToast(text, color = "#2c3e50") {
+            Toastify({
+                text: text,
+                duration: 4000,
+                gravity: "bottom",
+                position: "right",
+                stopOnFocus: true,
+                style: {
+                    background: color,
+                    borderRadius: "10px",
+                    boxShadow: "0 10px 20px rgba(0,0,0,0.2)"
+                }
+            }).showToast();
+        }
+    </script>
 </body>
 
 </html>

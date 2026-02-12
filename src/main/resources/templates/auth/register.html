@@ -1,10 +1,11 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
 
 <head>
     <meta charset="UTF-8">
     <title>Đăng ký tài khoản</title>
     <style>
+        /* ... (Giữ nguyên phần CSS của bạn) ... */
         body {
             font-family: 'Segoe UI', Arial;
             background: #f4f6f8;
@@ -25,7 +26,6 @@
             margin-bottom: 20px;
         }
 
-        /* Đồng bộ input với trang login */
         input {
             width: 100%;
             padding: 12px;
@@ -33,7 +33,6 @@
             border: 1px solid #ddd;
             border-radius: 5px;
             box-sizing: border-box;
-            /* Giúp input không bị tràn khung */
         }
 
         button {
@@ -66,8 +65,8 @@
             text-decoration: underline;
         }
 
-        /* Thông báo lỗi hoặc thành công nếu có */
-        .message {
+        .error {
+            color: red;
             font-size: 13px;
             text-align: center;
             margin-top: 10px;
@@ -80,7 +79,9 @@
     <div class="container">
         <h2>Tạo tài khoản</h2>
 
-        <form action="/auth/register" method="post">
+        <form th:action="@{/auth/register}" method="post">
+
+            <div th:if="${error}" class="error" th:text="${error}"></div>
 
             <input type="text" name="username" placeholder="Tên đăng nhập (hoặc Email)" required>
 
@@ -88,7 +89,10 @@
 
             <input type="password" name="confirmPassword" placeholder="Xác nhận mật khẩu" required>
 
-            <a href="/auth/login" class="footer-link">Đã có tài khoản? Đăng nhập</a>
+            <button type="submit">Đăng ký ngay</button>
+
+            <a th:href="@{/auth/login}" class="footer-link">Đã có tài khoản? Đăng nhập</a>
+        </form>
     </div>
 
 </body>

@@ -1,5 +1,7 @@
 package nhom3.nguyenduytai.entities;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+
 import jakarta.persistence.*;
 
 @Entity
@@ -24,6 +26,7 @@ public class Book {
 
     @ManyToOne
     @JoinColumn(name = "category_id") // Khớp với cột category_id
+    @JsonManagedReference
     private Category category;
 
     public Book() {}

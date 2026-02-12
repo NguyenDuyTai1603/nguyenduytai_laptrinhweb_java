@@ -29,39 +29,36 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public String register(@RequestParam String username,
-                           @RequestParam String password,
-                           @RequestParam String confirmPassword,
-                           @RequestParam String role, // Nhận role từ form chọn
-                           Model model) {
+public String register(@RequestParam String username,
+                       @RequestParam String password,
+                       @RequestParam String confirmPassword,
+                       Model model) {
 
-        // 1. Kiểm tra khớp mật khẩu
-        if (!password.equals(confirmPassword)) {
-            model.addAttribute("error", "Mật khẩu xác nhận không khớp!");
-            return "auth/register";
-        }
-
-        // 2. Kiểm tra trùng username
-        if (userRepository.findByUsername(username).isPresent()) {
-            model.addAttribute("error", "Tên đăng nhập đã tồn tại!");
-            return "auth/register";
-        }
-
-        // 3. Tạo User mới
-        User user = new User();
-        user.setUsername(username);
-        
-        // QUAN TRỌNG: Mã hóa mật khẩu để khớp với log "Bad credentials" lúc nãy
-        user.setPassword(passwordEncoder.encode(password)); 
-        
-        user.setProvider("LOCAL");
-        user.setRole(role); // Gán role người dùng đã chọn (ROLE_ADMIN hoặc ROLE_USER)
-
-        userRepository.save(user);
-
-        return "redirect:/auth/login?success";
+    // 1. Kiểm tra khớp mật khẩu
+    if (!password.equals(confirmPassword)) {
+        model.addAttribute("error", "Mật khẩu xác nhận không khớp!");
+        return "auth/register";
     }
 
+    // 2. Kiểm tra trùng username
+    if (userRepository.findByUsername(username).isPresent()) {
+        model.addAttribute("error", "Tên đăng nhập đã tồn tại!");
+        return "auth/register";
+    }
+
+    // 3. Tạo User mới với Role mặc định là USER
+    User user = new User();
+    user.setUsername(username);
+    user.setPassword(passwordEncoder.encode(password)); 
+    user.setProvider("LOCAL");
+    
+    // Gán mặc định ở đây, không cần lấy từ form nữa
+    user.setRole("ROLE_USER"); 
+
+    userRepository.save(user);
+
+    return "redirect:/auth/login?success";
+}
     @GetMapping("/login")
     public String loginPage() {
         return "auth/login"; 

@@ -78,7 +78,14 @@
                 <a href="/admin/users"><i class="fa fa-users me-2"></i> Quản lý người dùng</a>
                 <hr class="bg-light">
                 <a href="/shop"><i class="fa fa-store me-2"></i> Về trang bán hàng</a>
-                <a href="/auth/logout" class="text-danger mt-5"><i class="fa fa-sign-out-alt me-2"></i> Đăng xuất</a>
+
+                <div class="px-3 mt-3">
+                    <form th:action="@{/auth/logout}" method="post">
+                        <button type="submit" class="btn btn-danger w-100">
+                            <i class="fa fa-sign-out-alt me-2"></i>Đăng xuất
+                        </button>
+                    </form>
+                </div>
             </nav>
 
             <main class="col-md-10 ms-sm-auto px-md-4 pt-4">
